@@ -86,9 +86,14 @@ class OverlayView(context: Context) : View(context) {
     }
 
     private val ghostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor(Config.COLOR_GHOST_POINT)
+        color = Color.parseColor(Config.COLOR_TRAJECTORY) // #00FF88
         strokeWidth = 4f
         style = Paint.Style.STROKE
+    }
+
+    init {
+        isClickable = false
+        isFocusable = false
     }
 
     private val hudBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

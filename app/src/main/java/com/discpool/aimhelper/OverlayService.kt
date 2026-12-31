@@ -22,6 +22,7 @@ import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 import org.opencv.android.OpenCVLoader
+import org.opencv.core.Core
 import org.opencv.core.Mat
 import kotlin.math.abs
 
@@ -148,16 +149,18 @@ class OverlayService : Service() {
     /** Add the full-screen click-through canvas overlay and the draggable toggle pill. */
     private fun setupOverlayViews() {
         if (overlayView == null) {
-            val view = OverlayView(this)
+            val view = OverlayView(this).apply {
+                isClickable = false
+                isFocusable = false
+            }
             val params = WindowManager.LayoutParams(
                 screenWidth,
                 screenHeight,
                 overlayWindowType(),
                 WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
-                    WindowManager.LayoutParams.FLAG_SECURE,
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
@@ -271,10 +274,40 @@ class OverlayService : Service() {
         ).also { it.start() }
     }
 
+    /** Update FPS counter once per second. */
+    private fun updateFps() {
+        frameCount++
+        val now = System.currentTimeMillis()
+        val elapsed = now - fpsStartMs
+        if (elapsed >= 1000L) {
+            currentFps = (frameCount * 1000.0) / elapsed
+            frameCount = 0
+            fpsStartMs = now
+        }
+    }
+
     /** Run detection -> BestShot -> Physics -> push state to [OverlayView]. */
     private fun processFrame(rgbaMat: Mat) {
         if (!autoAimEnabled) {
             overlayView?.clear()
+            return
+        }
+
+        // Verify capture is not completely black (e.g., blocked screen or empty surface).
+        val meanRgba = Core.mean(rgbaMat)
+        val meanBrightness = (meanRgba.`val`[0] + meanRgba.`val`[1] + meanRgba.`val`[2]) / 3.0
+        if (meanBrightness < 5.0) {
+            updateFps()
+            overlayView?.updateState(
+                OverlayState(
+                    active = true,
+                    detection = null,
+                    shot = null,
+                    segments = emptyList(),
+                    fps = currentFps,
+                    statusText = "Black capture"
+                )
+            )
             return
         }
 
@@ -311,14 +344,7 @@ class OverlayService : Service() {
             }
         }
 
-        frameCount++
-        val now = System.currentTimeMillis()
-        val elapsed = now - fpsStartMs
-        if (elapsed >= 1000L) {
-            currentFps = (frameCount * 1000.0) / elapsed
-            frameCount = 0
-            fpsStartMs = now
-        }
+        updateFps()
 
         overlayView?.updateState(
             OverlayState(

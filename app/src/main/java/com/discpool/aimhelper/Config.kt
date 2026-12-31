@@ -129,7 +129,7 @@ object Config {
     const val COLOR_BOARD = "#FFD54F"
     const val COLOR_TARGET_PUCK = "#00E5FF"
     const val COLOR_TARGET_POCKET = "#00E5FF"
-    const val COLOR_GHOST_POINT = "#76FF03"
+    const val COLOR_GHOST_POINT = "#00FF88"
     const val COLOR_HUD_TEXT = "#FFFFFF"
 }
 
