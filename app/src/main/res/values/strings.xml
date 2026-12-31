@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DiscPool Aim Helper</string>
+    <string name="notif_channel_name">Aim Helper Overlay</string>
+    <string name="notif_channel_desc">Shows visual-only Carrom aim guidelines over the game.</string>
+    <string name="notif_title">DiscPool Aim Helper Running</string>
+    <string name="notif_text">Visual-only guideline overlay is active. Tap Stop in app to close.</string>
+</resources>
